@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Scribble Rage - 手書きイライラアクション</title>
     
-    <!-- ここが超重要！魔法の粉たち -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght=700&family=Gaegu:wght=700&family=Press+Start+2P&display=swap" rel="stylesheet">
     
-    <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#f4ebd0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,32 +23,37 @@
         .pixel-font {
             font-family: 'Press Start 2P', cursive;
         }
-        /* Handdrawn sketch style borders */
-        .sketch-border {
-            border: 3px solid #2d3748;
-            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        /* 極めて戦略的なアスペクト比維持クラス（横画面対応） */
+        .game-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9;
+        }
+        @media (orientation: landscape) {
+            .game-wrapper {
+                width: auto;
+                height: 100%;
+                /* 縦の長さを基準に横幅を自動計算させる */
+                aspect-ratio: 16 / 9; 
+            }
         }
     </style>
 </head>
 <body class="text-slate-800 h-[100dvh] w-screen flex flex-col justify-between overflow-hidden bg-[#12131a] overscroll-none">
 
-    <!-- Header UI (Drawn to look like a notepad binder header) -->
-    <header class="w-full bg-[#f4ebd0] border-b-4 border-slate-700 px-2 md:px-4 py-2 flex justify-between items-center z-10 shadow-md shrink-0">
+    <header class="w-full bg-[#f4ebd0] border-b-4 border-slate-700 px-2 md:px-4 py-1.5 md:py-2 flex justify-between items-center z-10 shadow-md shrink-0">
         <div class="flex items-center space-x-1 md:space-x-3">
-            <span class="text-2xl md:text-3xl transform rotate-12">✏️</span>
+            <span class="text-xl md:text-3xl transform rotate-12">✏️</span>
             <div>
                 <h1 class="font-extrabold text-sm sm:text-xl md:text-2xl tracking-wider text-slate-800 leading-tight">SCRIBBLE RAGE</h1>
                 <p class="text-[9px] sm:text-xs text-slate-600 font-bold hidden sm:block">〜 方眼紙に描かれたイライラ死にゲー 〜</p>
             </div>
         </div>
         
-        <!-- Stats with hand-drawn box effects & Sound Controller -->
         <div class="flex items-center space-x-1 md:space-x-3 text-slate-800 font-bold text-[10px] sm:text-sm md:text-base">
-            <!-- Fullscreen Toggle Button -->
             <button id="btn-fullscreen" class="bg-white/80 px-2 py-1 rounded border-2 border-slate-700 shadow-[2px_2px_0px_rgba(0,0,0,1)] active:scale-95 transition-all text-sm md:text-lg hidden sm:block" title="フルスクリーン切り替え">
                 🔲
             </button>
-            <!-- Mute Toggle Button -->
             <button id="btn-mute" class="bg-white/80 px-2 py-1 rounded border-2 border-slate-700 shadow-[2px_2px_0px_rgba(0,0,0,1)] active:scale-95 transition-all text-sm md:text-lg" title="音量のミュート切り替え">
                 🔊
             </button>
@@ -71,49 +74,40 @@
         </div>
     </header>
 
-    <!-- Main Game Workspace -->
-    <main class="flex-grow flex flex-col items-center justify-center relative p-1 sm:p-2 md:p-4 w-full h-full min-h-0">
+    <main class="flex-grow flex items-center justify-center relative p-1 sm:p-2 md:p-4 w-full h-full min-h-0">
         
-        <!-- Game Window mimicking a notebook sheet (Responsive to any screen) -->
-        <div class="relative w-full max-w-6xl aspect-video bg-[#faf6e8] rounded-xl border-4 border-slate-800 shadow-[4px_4px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_rgba(0,0,0,1)] overflow-hidden max-h-full">
+        <div class="game-wrapper relative bg-[#faf6e8] rounded-xl border-4 border-slate-800 shadow-[4px_4px_0px_rgba(0,0,0,1)] overflow-hidden shrink-0 max-h-full">
             
-            <!-- Grid Line overlay layer via CSS background to enforce graph paper feel -->
             <div class="absolute inset-0 opacity-15 pointer-events-none" 
                  style="background-image: linear-gradient(#475569 1px, transparent 1px), linear-gradient(90deg, #475569 1px, transparent 1px); background-size: 20px 20px;">
             </div>
 
-            <!-- Red notebook margin line -->
             <div class="absolute left-4 sm:left-8 top-0 bottom-0 w-0.5 bg-red-400/50 pointer-events-none"></div>
 
-            <!-- The Game Canvas -->
             <canvas id="gameCanvas" class="w-full h-full block bg-transparent relative z-10"></canvas>
 
-            <!-- Overlay screens (Start, GameOver, GameClear) designed as handdrawn notes -->
-            <div id="overlay-screen" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center transition-all duration-300 z-20 p-4">
-                <div class="bg-[#faf6e8] p-4 sm:p-6 md:p-8 max-w-md w-full text-center border-4 border-slate-800 rounded-2xl shadow-[6px_6px_0px_#000] rotate-[-1deg] max-h-full overflow-y-auto">
+            <div id="overlay-screen" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center transition-all duration-300 z-20 p-2 sm:p-4">
+                <div class="bg-[#faf6e8] p-4 sm:p-6 md:p-8 max-w-md w-full text-center border-4 border-slate-800 rounded-2xl shadow-[6px_6px_0px_#000] rotate-[-1deg] max-h-[90%] overflow-y-auto">
                     <span class="text-3xl sm:text-4xl">📝</span>
                     <h2 id="overlay-title" class="text-xl sm:text-3xl font-extrabold text-slate-800 mt-2 mb-2 sm:mb-4 tracking-wider">SCRIBBLE RAGE</h2>
                     <p id="overlay-desc" class="text-xs sm:text-sm md:text-base text-slate-700 mb-4 sm:mb-6 font-bold leading-relaxed">
-                        【警告】非常に難しく、滑りやすく、理不尽です。落書きの世界の物理法則（滑る慣性・突如落下するトゲ・崩れる床）に耐え、全6ステージを突破してください。
+                        【警告】非常に難しく、滑りやすく、理不尽です。落書き世界の物理法則に耐え、全6ステージを突破してください。
                     </p>
                     <button id="overlay-btn" class="px-6 py-3 sm:px-8 bg-[#e53e3e] hover:bg-[#c53030] active:scale-95 text-white font-extrabold text-sm sm:text-lg rounded-xl border-3 border-slate-800 shadow-[4px_4px_0px_#000] transition-all tracking-wider w-full sm:w-auto">
                         筆を執る（スタート！）
                     </button>
                     
-                    <!-- Controller hint -->
                     <div class="mt-4 sm:mt-6 pt-2 sm:pt-4 border-t-2 border-dashed border-slate-400 text-[10px] sm:text-xs text-slate-500 font-bold">
                         <p class="text-slate-700 mb-1">【操作】画面下のボタン または キーボード(←/→/Space)</p>
-                        <p class="text-red-600">※滑る床に注意！スタートするとポップなピコピコ音が流れるよ🎵</p>
+                        <p class="text-red-600">※滑る床に注意！スタートするとピコピコ音が流れるよ🎵</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Death Counter Alert effect on screen center -->
             <div id="rage-alert" class="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-100 border-4 border-red-600 text-red-800 px-4 py-2 sm:px-6 rounded-xl shadow-[4px_4px_0px_#000] opacity-0 transition-all duration-200 pointer-events-none z-30 font-extrabold text-sm sm:text-xl tracking-wider w-max">
                 💥 ギャーーッ！！ 💥
             </div>
 
-            <!-- Game Status Indicators (Wind / Hint) -->
             <div id="wind-indicator" class="absolute top-2 left-2 sm:top-4 sm:left-4 bg-blue-100 border-2 border-blue-600 text-blue-800 px-2 py-1 rounded font-extrabold text-[10px] sm:text-xs z-15 shadow-[2px_2px_0px_rgba(0,0,0,1)] hidden transition-all">
                 🌀 逆風警報：左方向へ激しい風
             </div>
@@ -121,10 +115,8 @@
 
     </main>
 
-    <!-- Mobile On-Screen Controls (Enhanced for frustrating responsive taps) -->
-    <footer class="w-full p-2 sm:p-4 bg-[#f4ebd0] border-t-4 border-slate-700 flex justify-between items-center z-10 select-none shadow-inner shrink-0 pb-6 sm:pb-4">
-        <!-- Move Buttons -->
-        <div class="flex space-x-2 sm:space-x-4 w-[45%] sm:w-1/2 max-w-[200px] h-16 sm:h-20">
+    <footer class="w-full p-2 sm:p-4 bg-[#f4ebd0] border-t-4 border-slate-700 flex justify-between items-center z-10 select-none shadow-inner shrink-0 pb-6 sm:pb-4 landscape:pb-2 landscape:pt-2">
+        <div class="flex space-x-2 sm:space-x-4 w-[45%] sm:w-1/2 max-w-[200px] h-14 sm:h-20 landscape:h-12">
             <button id="btn-left" class="flex-1 bg-white hover:bg-slate-100 active:bg-red-200 rounded-xl flex items-center justify-center border-3 border-slate-800 shadow-[2px_2px_0px_#000] sm:shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[0px_0px_0px_#000] transition-all text-2xl sm:text-3xl font-bold touch-none">
                 ◀
             </button>
@@ -133,22 +125,19 @@
             </button>
         </div>
 
-        <!-- Middle tip -->
         <div class="text-center hidden md:block font-bold text-slate-700 text-xs sm:text-sm flex-1 px-2">
             <span>※空中では慣性を考えて早めに入力を離すのがコツです！</span>
         </div>
 
-        <!-- Jump Button -->
-        <div class="flex justify-end w-[45%] sm:w-1/2 max-w-[140px] sm:max-w-xs h-16 sm:h-20">
+        <div class="flex justify-end w-[45%] sm:w-1/2 max-w-[140px] sm:max-w-xs h-14 sm:h-20 landscape:h-12">
             <button id="btn-jump" class="w-full max-w-[100px] sm:max-w-[120px] bg-amber-400 hover:bg-amber-300 active:bg-amber-200 rounded-full flex flex-col items-center justify-center border-4 border-slate-800 shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] transition-all text-slate-900 font-extrabold touch-none">
                 <span class="text-2xl sm:text-4xl leading-none">▲</span>
-                <span class="text-[10px] sm:text-xs tracking-widest font-black leading-none mt-1">JUMP</span>
+                <span class="text-[10px] sm:text-xs tracking-widest font-black leading-none mt-0.5 sm:mt-1 landscape:hidden">JUMP</span>
             </button>
         </div>
     </footer>
 
     <script>
-        // --- PWA Initialization (Inline Manifest & Service Worker) ---
         (function initPWA() {
             const manifestJSON = {
                 "name": "Scribble Rage",
@@ -158,16 +147,8 @@
                 "background_color": "#12131a",
                 "theme_color": "#f4ebd0",
                 "icons": [
-                    {
-                        "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>",
-                        "sizes": "192x192",
-                        "type": "image/svg+xml"
-                    },
-                    {
-                        "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>",
-                        "sizes": "512x512",
-                        "type": "image/svg+xml"
-                    }
+                    { "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>", "sizes": "192x192", "type": "image/svg+xml" },
+                    { "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>", "sizes": "512x512", "type": "image/svg+xml" }
                 ]
             };
             const manifestBlob = new Blob([JSON.stringify(manifestJSON)], {type: 'application/json'});
@@ -186,70 +167,48 @@
                 `;
                 const swBlob = new Blob([swCode], {type: 'application/javascript'});
                 const swUrl = URL.createObjectURL(swBlob);
-                
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register(swUrl).catch(err => console.log('PWA SW failed:', err));
-                });
+                window.addEventListener('load', () => navigator.serviceWorker.register(swUrl).catch(err => console.log(err)));
             }
         })();
 
-        // Setup Canvas & Graphics Context
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-
-        // Fixed Virtual Canvas Bounds for internal scaling
         const VIEW_WIDTH = 960;
         const VIEW_HEIGHT = 540;
 
-        // Custom Analog Physics Constants (High inertia, sliding physics, frustrating)
         const GRAVITY = 0.48;
-        const FRICTION_GROUND = 0.82; // Slippery ground
-        const FRICTION_AIR = 0.95;    // Slippery air drift
+        const FRICTION_GROUND = 0.82;
+        const FRICTION_AIR = 0.95;
         const MOVE_ACCEL_GROUND = 0.55;
-        const MOVE_ACCEL_AIR = 0.22;   // Extremely limited mid-air control!
+        const MOVE_ACCEL_AIR = 0.22;
 
-        // Game state variables
-        let gameState = 'START'; // START, PLAYING, GAMEOVER, VICTORY
+        let gameState = 'START';
         let currentLevel = 0;
         let deaths = 0;
         let score = 0;
         let collectedCoinsCount = 0;
         let totalCoinsCount = 0;
         let cameraX = 0;
-        let currentWind = 0; // Negative = blows left, Positive = blows right
+        let currentWind = 0;
 
-        // --- Audio System (Web Audio API Retro Synth) ---
         let audioCtx = null;
         let bgmInterval = null;
         let isMuted = false;
         let bgmStep = 0;
 
-        // Pop Melody Note Frequencies
-        const melody = [
-            659.25, 698.46, 783.99, 880.00, 783.99, 698.46, 659.25, 587.33,
-            523.25, 587.33, 659.25, 523.25, 587.33, 783.99, 659.25, 0,
-            659.25, 698.46, 783.99, 880.00, 783.99, 880.00, 987.77, 1046.50,
-            987.77, 783.99, 880.00, 659.25, 587.33, 523.25, 523.25, 0
-        ];
-        const bass = [
-            261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 349.23, 349.23,
-            261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 349.23, 349.23
-        ];
+        const melody = [659.25, 698.46, 783.99, 880.00, 783.99, 698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25, 587.33, 783.99, 659.25, 0, 659.25, 698.46, 783.99, 880.00, 783.99, 880.00, 987.77, 1046.50, 987.77, 783.99, 880.00, 659.25, 587.33, 523.25, 523.25, 0];
+        const bass = [261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 349.23, 349.23, 261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 349.23, 349.23];
 
         function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
 
         function startBGM() {
             initAudio();
             if (bgmInterval) clearInterval(bgmInterval);
-            
             bgmStep = 0;
             bgmInterval = setInterval(() => {
                 if (isMuted || gameState !== 'PLAYING' || !audioCtx) return;
-                
                 const time = audioCtx.currentTime;
                 
                 const note = melody[bgmStep % melody.length];
@@ -265,7 +224,6 @@
                     osc.start(time);
                     osc.stop(time + 0.2);
                 }
-                
                 if (bgmStep % 2 === 0) {
                     const bassNote = bass[Math.floor(bgmStep / 2) % bass.length];
                     const oscB = audioCtx.createOscillator();
@@ -279,38 +237,26 @@
                     oscB.start(time);
                     oscB.stop(time + 0.4);
                 }
-
                 if (bgmStep % 4 === 2) {
-                    playNoise(time, 0.02, 0.04);
+                    const bufferSize = audioCtx.sampleRate * 0.04;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1200;
+                    const gain = audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.02, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    noise.start(time);
                 }
-                
                 bgmStep++;
             }, 180);
-        }
-
-        function playNoise(time, volume, duration) {
-            if (!audioCtx) return;
-            const bufferSize = audioCtx.sampleRate * duration;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = Math.random() * 2 - 1;
-            }
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-            
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.value = 1200;
-            
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(volume, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-            
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(time);
         }
 
         function playJumpSound() {
@@ -364,8 +310,7 @@
         function playClearSound() {
             if (isMuted || !audioCtx) return;
             const time = audioCtx.currentTime;
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((freq, idx) => {
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = 'triangle';
@@ -385,47 +330,25 @@
         let particles = [];
         class SketchParticle {
             constructor(x, y, color, speedX, speedY, size, maxLife, style = 'dot') {
-                this.x = x;
-                this.y = y;
-                this.color = color;
-                this.speedX = speedX;
-                this.speedY = speedY;
-                this.size = size;
-                this.maxLife = maxLife;
-                this.life = maxLife;
-                this.style = style;
-                this.rotSpeed = (Math.random() - 0.5) * 0.2;
-                this.rot = Math.random() * Math.PI;
+                this.x = x; this.y = y; this.color = color; this.speedX = speedX; this.speedY = speedY;
+                this.size = size; this.maxLife = maxLife; this.life = maxLife; this.style = style;
+                this.rotSpeed = (Math.random() - 0.5) * 0.2; this.rot = Math.random() * Math.PI;
             }
             update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                this.speedY += 0.15;
-                this.life--;
-                this.rot += this.rotSpeed;
+                this.x += this.speedX; this.y += this.speedY; this.speedY += 0.15;
+                this.life--; this.rot += this.rotSpeed;
             }
             draw(ctx, camX) {
                 ctx.save();
-                ctx.translate(this.x - camX, this.y);
-                ctx.rotate(this.rot);
-                ctx.strokeStyle = this.color;
-                ctx.fillStyle = this.color;
-                ctx.lineWidth = 1.5;
-
+                ctx.translate(this.x - camX, this.y); ctx.rotate(this.rot);
+                ctx.strokeStyle = this.color; ctx.fillStyle = this.color; ctx.lineWidth = 1.5;
                 const offset = () => (Math.random() - 0.5) * 2;
-
                 if (this.style === 'cross') {
-                    ctx.beginPath();
-                    ctx.moveTo(-this.size + offset(), -this.size + offset());
-                    ctx.lineTo(this.size + offset(), this.size + offset());
-                    ctx.moveTo(this.size + offset(), -this.size + offset());
-                    ctx.lineTo(-this.size + offset(), this.size + offset());
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-this.size + offset(), -this.size + offset()); ctx.lineTo(this.size + offset(), this.size + offset());
+                    ctx.moveTo(this.size + offset(), -this.size + offset()); ctx.lineTo(-this.size + offset(), this.size + offset()); ctx.stroke();
                 } else {
-                    ctx.beginPath();
-                    ctx.arc(offset(), offset(), Math.max(1, this.size * (this.life / this.maxLife)), 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.arc(offset(), offset(), Math.max(1, this.size * (this.life / this.maxLife)), 0, Math.PI * 2);
+                    ctx.fill(); ctx.stroke();
                 }
                 ctx.restore();
             }
@@ -433,601 +356,229 @@
 
         function spawnSketchParticles(x, y, color, count = 10, style = 'dot') {
             for (let i = 0; i < count; i++) {
-                const speedX = (Math.random() - 0.5) * 7;
-                const speedY = (Math.random() - 0.8) * 7;
-                const size = Math.random() * 5 + 2;
-                const maxLife = Math.random() * 25 + 15;
-                particles.push(new SketchParticle(x, y, color, speedX, speedY, size, maxLife, style));
+                particles.push(new SketchParticle(x, y, color, (Math.random() - 0.5) * 7, (Math.random() - 0.8) * 7, Math.random() * 5 + 2, Math.random() * 25 + 15, style));
             }
         }
 
         const player = {
-            x: 100,
-            y: 300,
-            width: 32,
-            height: 32,
-            velX: 0,
-            velY: 0,
-            speedLimit: 5.0,
-            jumpForce: -11.5,
-            grounded: false,
-            coyoteCounter: 0,
-            coyoteMax: 7,
-            jumpBufferCounter: 0,
-            jumpBufferMax: 5,
-            facingLeft: false,
-            isJumping: false,
-            isInvulnerable: 0,
-
+            x: 100, y: 300, width: 32, height: 32, velX: 0, velY: 0, speedLimit: 5.0, jumpForce: -11.5,
+            grounded: false, coyoteCounter: 0, coyoteMax: 7, jumpBufferCounter: 0, jumpBufferMax: 5, facingLeft: false, isJumping: false, isInvulnerable: 0,
             reset(startX, startY) {
-                this.x = startX;
-                this.y = startY;
-                this.velX = 0;
-                this.velY = 0;
-                this.grounded = false;
-                this.coyoteCounter = 0;
-                this.jumpBufferCounter = 0;
-                this.facingLeft = false;
-                this.isJumping = false;
-                this.isInvulnerable = 45;
+                this.x = startX; this.y = startY; this.velX = 0; this.velY = 0; this.grounded = false;
+                this.coyoteCounter = 0; this.jumpBufferCounter = 0; this.facingLeft = false; this.isJumping = false; this.isInvulnerable = 45;
             },
-
             update() {
                 if (this.isInvulnerable > 0) this.isInvulnerable--;
-
                 const moveLeft = keys.left || touchInputs.left;
                 const moveRight = keys.right || touchInputs.right;
                 const wantsJump = keys.up || touchInputs.jump;
-
                 const currentAccel = this.grounded ? MOVE_ACCEL_GROUND : MOVE_ACCEL_AIR;
                 const currentFriction = this.grounded ? FRICTION_GROUND : FRICTION_AIR;
 
-                if (moveLeft) {
-                    this.velX -= currentAccel;
-                    this.facingLeft = true;
-                } else if (moveRight) {
-                    this.velX += currentAccel;
-                    this.facingLeft = false;
-                } else {
-                    this.velX *= currentFriction;
-                    if (Math.abs(this.velX) < 0.05) this.velX = 0;
-                }
+                if (moveLeft) { this.velX -= currentAccel; this.facingLeft = true; }
+                else if (moveRight) { this.velX += currentAccel; this.facingLeft = false; }
+                else { this.velX *= currentFriction; if (Math.abs(this.velX) < 0.05) this.velX = 0; }
 
-                if (currentWind !== 0) {
-                    const windEffect = this.grounded ? currentWind * 0.25 : currentWind * 0.9;
-                    this.velX += windEffect;
-                }
-
+                if (currentWind !== 0) this.velX += this.grounded ? currentWind * 0.25 : currentWind * 0.9;
                 if (this.velX > this.speedLimit) this.velX = this.speedLimit;
                 if (this.velX < -this.speedLimit) this.velX = -this.speedLimit;
 
                 this.velY += GRAVITY;
                 if (this.velY > 14) this.velY = 14;
 
-                if (this.grounded) {
-                    this.coyoteCounter = this.coyoteMax;
-                    this.isJumping = false;
-                } else {
-                    if (this.coyoteCounter > 0) this.coyoteCounter--;
-                }
+                if (this.grounded) { this.coyoteCounter = this.coyoteMax; this.isJumping = false; }
+                else if (this.coyoteCounter > 0) this.coyoteCounter--;
 
-                if (wantsJump) {
-                    this.jumpBufferCounter = this.jumpBufferMax;
-                } else {
-                    if (this.jumpBufferCounter > 0) this.jumpBufferCounter--;
-                }
+                if (wantsJump) this.jumpBufferCounter = this.jumpBufferMax;
+                else if (this.jumpBufferCounter > 0) this.jumpBufferCounter--;
 
                 if (this.jumpBufferCounter > 0 && this.coyoteCounter > 0) {
-                    this.velY = this.jumpForce;
-                    this.grounded = false;
-                    this.isJumping = true;
-                    this.coyoteCounter = 0;
-                    this.jumpBufferCounter = 0;
-                    playJumpSound();
+                    this.velY = this.jumpForce; this.grounded = false; this.isJumping = true;
+                    this.coyoteCounter = 0; this.jumpBufferCounter = 0; playJumpSound();
                     spawnSketchParticles(this.x + this.width / 2, this.y + this.height, '#2d3748', 6);
                 }
 
-                const releaseJump = (!keys.up && !touchInputs.jump);
-                if (releaseJump && this.velY < -2 && this.isJumping) {
-                    this.velY = -2;
-                }
+                if ((!keys.up && !touchInputs.jump) && this.velY < -2 && this.isJumping) this.velY = -2;
 
-                this.x += this.velX;
-                this.y += this.velY;
-
+                this.x += this.velX; this.y += this.velY;
                 if (this.x < 0) this.x = 0;
-                if (this.y > VIEW_HEIGHT + 80) {
-                    handlePlayerDeath("ノートの隙間へ真っ逆さまに落下！");
-                }
+                if (this.y > VIEW_HEIGHT + 80) handlePlayerDeath("ノートの隙間へ真っ逆さまに落下！");
             },
-
             draw(ctx, camX) {
                 if (this.isInvulnerable % 4 > 2) return;
-
                 ctx.save();
                 ctx.translate(this.x - camX + this.width / 2, this.y + this.height / 2);
                 if (this.facingLeft) ctx.scale(-1, 1);
-
                 const jitter = () => (Math.random() - 0.5) * 1.5;
-                const w = this.width / 2;
-                const h = this.height / 2;
+                const w = this.width / 2; const h = this.height / 2;
 
-                ctx.lineWidth = 2.5;
-                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.5; ctx.strokeStyle = '#1e293b';
+                ctx.beginPath(); ctx.moveTo(-w + jitter(), -h + jitter()); ctx.lineTo(w + jitter(), -h + jitter());
+                ctx.lineTo(w + jitter(), h + jitter()); ctx.lineTo(-w + jitter(), h + jitter()); ctx.lineTo(-w + jitter(), -h + jitter());
+                ctx.closePath(); ctx.fillStyle = '#f87171'; ctx.fill(); ctx.stroke();
 
-                ctx.beginPath();
-                ctx.moveTo(-w + jitter(), -h + jitter());
-                ctx.lineTo(w + jitter(), -h + jitter());
-                ctx.lineTo(w + jitter(), h + jitter());
-                ctx.lineTo(-w + jitter(), h + jitter());
-                ctx.lineTo(-w + jitter(), -h + jitter());
-                ctx.closePath();
+                ctx.strokeStyle = '#000000'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-8 + jitter(), -6 + jitter()); ctx.lineTo(-4 + jitter(), -2 + jitter());
+                ctx.moveTo(-4 + jitter(), -6 + jitter()); ctx.lineTo(-8 + jitter(), -2 + jitter());
+                ctx.moveTo(4 + jitter(), -6 + jitter()); ctx.lineTo(8 + jitter(), -2 + jitter());
+                ctx.moveTo(8 + jitter(), -6 + jitter()); ctx.lineTo(4 + jitter(), -2 + jitter()); ctx.stroke();
 
-                ctx.fillStyle = '#f87171';
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.strokeStyle = '#000000';
-                ctx.lineWidth = 2;
-
-                ctx.beginPath();
-                ctx.moveTo(-8 + jitter(), -6 + jitter());
-                ctx.lineTo(-4 + jitter(), -2 + jitter());
-                ctx.moveTo(-4 + jitter(), -6 + jitter());
-                ctx.lineTo(-8 + jitter(), -2 + jitter());
-                ctx.moveTo(4 + jitter(), -6 + jitter());
-                ctx.lineTo(8 + jitter(), -2 + jitter());
-                ctx.moveTo(8 + jitter(), -6 + jitter());
-                ctx.lineTo(4 + jitter(), -2 + jitter());
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(-6 + jitter(), 6 + jitter());
-                ctx.lineTo(-2 + jitter(), 4 + jitter());
-                ctx.lineTo(2 + jitter(), 8 + jitter());
-                ctx.lineTo(6 + jitter(), 5 + jitter());
-                ctx.stroke();
-
+                ctx.beginPath(); ctx.moveTo(-6 + jitter(), 6 + jitter()); ctx.lineTo(-2 + jitter(), 4 + jitter());
+                ctx.lineTo(2 + jitter(), 8 + jitter()); ctx.lineTo(6 + jitter(), 5 + jitter()); ctx.stroke();
                 ctx.restore();
             }
         };
 
-        let platforms = [];
-        let coins = [];
-        let hazards = [];
-        let enemies = [];
-        let springs = [];
-        let goal = { x: 0, y: 0, width: 45, height: 65, isFake: false };
+        let platforms = [], coins = [], hazards = [], springs = [], goal = { x: 0, y: 0, width: 45, height: 65, isFake: false };
 
         function drawWigglyRect(ctx, x, y, w, h, strokeStyle, fillStyle, extraJitter = 0) {
-            ctx.save();
-            ctx.strokeStyle = strokeStyle;
-            ctx.fillStyle = fillStyle;
-            ctx.lineWidth = 2;
-
+            ctx.save(); ctx.strokeStyle = strokeStyle; ctx.fillStyle = fillStyle; ctx.lineWidth = 2;
             const jit = () => (Math.random() - 0.5) * (1.5 + extraJitter);
-            
-            if (fillStyle) {
-                ctx.fillRect(x, y, w, h);
-            }
-
-            ctx.beginPath();
-            ctx.moveTo(x + jit(), y + jit());
-            ctx.lineTo(x + w + jit(), y + jit());
-            ctx.lineTo(x + w + jit(), y + h + jit());
-            ctx.lineTo(x + jit(), y + h + jit());
-            ctx.closePath();
-            ctx.stroke();
-            ctx.restore();
+            if (fillStyle) ctx.fillRect(x, y, w, h);
+            ctx.beginPath(); ctx.moveTo(x + jit(), y + jit()); ctx.lineTo(x + w + jit(), y + jit());
+            ctx.lineTo(x + w + jit(), y + h + jit()); ctx.lineTo(x + jit(), y + h + jit());
+            ctx.closePath(); ctx.stroke(); ctx.restore();
         }
 
         function drawWigglyLine(ctx, x1, y1, x2, y2, strokeStyle, lineWidth = 2) {
-            ctx.save();
-            ctx.strokeStyle = strokeStyle;
-            ctx.lineWidth = lineWidth;
+            ctx.save(); ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth;
             const jit = () => (Math.random() - 0.5) * 1.5;
-
-            ctx.beginPath();
-            ctx.moveTo(x1 + jit(), y1 + jit());
-            ctx.lineTo(x2 + jit(), y2 + jit());
-            ctx.stroke();
-            ctx.restore();
+            ctx.beginPath(); ctx.moveTo(x1 + jit(), y1 + jit()); ctx.lineTo(x2 + jit(), y2 + jit());
+            ctx.stroke(); ctx.restore();
         }
 
         const STAGE_DATA = [
-            {
-                startPlayerX: 80,
-                startPlayerY: 300,
-                goalX: 1650,
-                goalY: 330,
-                wind: 0,
-                platforms: [
-                    { x: 0, y: 440, w: 400, h: 100, type: 'ground' },
-                    { x: 400, y: 440, w: 140, h: 100, type: 'crumble', timer: -1, maxTimer: 30, initialX: 400, initialY: 440 },
-                    { x: 640, y: 390, w: 120, h: 20, type: 'float' },
-                    { x: 860, y: 340, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 860, initialY: 340 },
-                    { x: 1050, y: 290, w: 120, h: 20, type: 'float' },
-                    { x: 1250, y: 370, w: 450, h: 180, type: 'ground' }
-                ],
-                coins: [
-                    { x: 470, y: 380, collected: false },
-                    { x: 700, y: 320, collected: false },
-                    { x: 910, y: 270, collected: false },
-                    { x: 1110, y: 220, collected: false }
-                ],
-                hazards: [
-                    { x: 1280, y: 350, w: 60, h: 20, type: 'spike' },
-                    { x: 1420, y: 350, w: 60, h: 20, type: 'spike' }
-                ],
-                springs: [],
-                enemies: []
-            },
-            {
-                startPlayerX: 80,
-                startPlayerY: 350,
-                goalX: 1800,
-                goalY: 340,
-                wind: 0,
-                platforms: [
-                    { x: 0, y: 460, w: 300, h: 80, type: 'ground' },
-                    { x: 420, y: 410, w: 200, h: 130, type: 'ground' },
-                    { x: 740, y: 460, w: 350, h: 80, type: 'ground' },
-                    { x: 1200, y: 380, w: 220, h: 20, type: 'crumble', timer: -1, maxTimer: 20, initialX: 1200, initialY: 380 },
-                    { x: 1520, y: 420, w: 400, h: 120, type: 'ground' },
-                    { x: 600, y: -20, w: 600, h: 50, type: 'ground' }
-                ],
-                coins: [
-                    { x: 360, y: 300, collected: false },
-                    { x: 520, y: 330, collected: false },
-                    { x: 910, y: 390, collected: false },
-                    { x: 1310, y: 290, collected: false }
-                ],
-                hazards: [
-                    { x: 500, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 },
-                    { x: 800, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 },
-                    { x: 950, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 },
-                    { x: 790, y: 440, w: 40, h: 20, type: 'spike' }
-                ],
-                springs: [],
-                enemies: []
-            },
-            {
-                startPlayerX: 80,
-                startPlayerY: 350,
-                goalX: 1800,
-                goalY: 210,
-                wind: 0,
-                platforms: [
-                    { x: 0, y: 450, w: 250, h: 90, type: 'ground' },
-                    { x: 360, y: 450, w: 100, h: 90, type: 'ground' },
-                    { x: 560, y: 330, w: 150, h: 20, type: 'float' },
-                    { x: 500, y: 80, w: 300, h: 20, type: 'ground' },
-                    { x: 880, y: 450, w: 300, h: 90, type: 'ground' },
-                    { x: 1300, y: 320, w: 150, h: 20, type: 'crumble', timer: -1, maxTimer: 30, initialX: 1300, initialY: 320 },
-                    { x: 1550, y: 300, w: 400, h: 240, type: 'ground' }
-                ],
-                coins: [
-                    { x: 410, y: 380, collected: false },
-                    { x: 630, y: 190, collected: false },
-                    { x: 1030, y: 380, collected: false },
-                    { x: 1380, y: 240, collected: false }
-                ],
-                hazards: [
-                    { x: 510, y: 100, w: 100, h: 20, type: 'spike_down' },
-                    { x: 670, y: 100, w: 100, h: 20, type: 'spike_down' },
-                    { x: 940, y: 430, w: 120, h: 20, type: 'spike' }
-                ],
-                springs: [
-                    { x: 400, y: 435, w: 30, h: 15, launchForce: -16.5 },
-                    { x: 1100, y: 435, w: 30, h: 15, launchForce: -18.0 }
-                ],
-                enemies: []
-            },
-            {
-                startPlayerX: 80,
-                startPlayerY: 350,
-                goalX: 2000,
-                goalY: 320,
-                wind: -0.15,
-                platforms: [
-                    { x: 0, y: 440, w: 250, h: 100, type: 'ground' },
-                    { x: 380, y: 390, w: 120, h: 20, type: 'float' },
-                    { x: 620, y: 330, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 620, initialY: 330 },
-                    { x: 850, y: 290, w: 120, h: 20, type: 'float' },
-                    { x: 1120, y: 340, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 1120, initialY: 340 },
-                    { x: 1350, y: 380, w: 120, h: 20, type: 'float' },
-                    { x: 1600, y: 440, w: 500, h: 100, type: 'ground' }
-                ],
-                coins: [
-                    { x: 440, y: 300, collected: false },
-                    { x: 670, y: 240, collected: false },
-                    { x: 910, y: 200, collected: false },
-                    { x: 1170, y: 250, collected: false },
-                    { x: 1410, y: 300, collected: false }
-                ],
-                hazards: [
-                    { x: 1680, y: 420, w: 100, h: 20, type: 'spike' },
-                    { x: 890, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 }
-                ],
-                springs: [],
-                enemies: []
-            },
-            {
-                startPlayerX: 80,
-                startPlayerY: 320,
-                goalX: 2050,
-                goalY: 260,
-                wind: 0,
-                platforms: [
-                    { x: 0, y: 420, w: 300, h: 120, type: 'ground' },
-                    { x: 420, y: 350, w: 150, h: 20, type: 'float' },
-                    { x: 700, y: 290, w: 250, h: 20, type: 'float' },
-                    { x: 1100, y: 360, w: 180, h: 200, type: 'ground' },
-                    { x: 1400, y: 280, w: 200, h: 300, type: 'ground' },
-                    { x: 1750, y: 350, w: 450, h: 200, type: 'ground' }
-                ],
-                coins: [
-                    { x: 490, y: 280, collected: false },
-                    { x: 820, y: 220, collected: false },
-                    { x: 1180, y: 280, collected: false },
-                    { x: 1850, y: 280, collected: false }
-                ],
-                hazards: [
-                    { x: 1940, y: 330, w: 40, h: 20, type: 'spike' },
-                    { x: 1200, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 }
-                ],
-                springs: [
-                    { x: 1250, y: 345, w: 30, h: 15, launchForce: -13.5 }
-                ],
-                fakeGoals: [
-                    { x: 1020, y: 290, w: 45, h: 65, type: 'fakeportal' }
-                ],
-                enemies: []
-            },
-            {
-                startPlayerX: 80,
-                startPlayerY: 360,
-                goalX: 2400,
-                goalY: 330,
-                wind: -0.09,
-                platforms: [
-                    { x: 0, y: 450, w: 200, h: 100, type: 'ground' },
-                    { x: 260, y: 450, w: 120, h: 100, type: 'crumble', timer: -1, maxTimer: 35, initialX: 260, initialY: 450 },
-                    { x: 480, y: 380, w: 100, h: 20, type: 'float' },
-                    { x: 680, y: 300, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 30, initialX: 680, initialY: 300 },
-                    { x: 880, y: 240, w: 150, h: 20, type: 'float' },
-                    { x: 1120, y: 310, w: 120, h: 20, type: 'crumble', timer: -1, maxTimer: 35, initialX: 1120, initialY: 310 },
-                    { x: 1350, y: 380, w: 120, h: 20, type: 'float' },
-                    { x: 1550, y: 440, w: 150, h: 100, type: 'ground' },
-                    { x: 1800, y: 440, w: 120, h: 100, type: 'crumble', timer: -1, maxTimer: 25, initialX: 1800, initialY: 440 },
-                    { x: 2050, y: 410, w: 500, h: 150, type: 'ground' }
-                ],
-                coins: [
-                    { x: 320, y: 380, collected: false },
-                    { x: 530, y: 300, collected: false },
-                    { x: 730, y: 220, collected: false },
-                    { x: 950, y: 160, collected: false },
-                    { x: 1180, y: 230, collected: false },
-                    { x: 1410, y: 300, collected: false },
-                    { x: 1620, y: 370, collected: false },
-                    { x: 1860, y: 360, collected: false }
-                ],
-                hazards: [
-                    { x: 500, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 },
-                    { x: 920, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 },
-                    { x: 1400, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 },
-                    { x: 2170, y: 390, w: 60, h: 20, type: 'spike' }
-                ],
-                springs: [
-                    { x: 1600, y: 425, w: 30, h: 15, launchForce: -17.0 }
-                ],
-                enemies: []
-            }
+            { startPlayerX: 80, startPlayerY: 300, goalX: 1650, goalY: 330, wind: 0,
+              platforms: [ { x: 0, y: 440, w: 400, h: 100, type: 'ground' }, { x: 400, y: 440, w: 140, h: 100, type: 'crumble', timer: -1, maxTimer: 30, initialX: 400, initialY: 440 }, { x: 640, y: 390, w: 120, h: 20, type: 'float' }, { x: 860, y: 340, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 860, initialY: 340 }, { x: 1050, y: 290, w: 120, h: 20, type: 'float' }, { x: 1250, y: 370, w: 450, h: 180, type: 'ground' } ],
+              coins: [ { x: 470, y: 380, collected: false }, { x: 700, y: 320, collected: false }, { x: 910, y: 270, collected: false }, { x: 1110, y: 220, collected: false } ],
+              hazards: [ { x: 1280, y: 350, w: 60, h: 20, type: 'spike' }, { x: 1420, y: 350, w: 60, h: 20, type: 'spike' } ], springs: [] },
+            { startPlayerX: 80, startPlayerY: 350, goalX: 1800, goalY: 340, wind: 0,
+              platforms: [ { x: 0, y: 460, w: 300, h: 80, type: 'ground' }, { x: 420, y: 410, w: 200, h: 130, type: 'ground' }, { x: 740, y: 460, w: 350, h: 80, type: 'ground' }, { x: 1200, y: 380, w: 220, h: 20, type: 'crumble', timer: -1, maxTimer: 20, initialX: 1200, initialY: 380 }, { x: 1520, y: 420, w: 400, h: 120, type: 'ground' }, { x: 600, y: -20, w: 600, h: 50, type: 'ground' } ],
+              coins: [ { x: 360, y: 300, collected: false }, { x: 520, y: 330, collected: false }, { x: 910, y: 390, collected: false }, { x: 1310, y: 290, collected: false } ],
+              hazards: [ { x: 500, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 }, { x: 800, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 }, { x: 950, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 }, { x: 790, y: 440, w: 40, h: 20, type: 'spike' } ], springs: [] },
+            { startPlayerX: 80, startPlayerY: 350, goalX: 1800, goalY: 210, wind: 0,
+              platforms: [ { x: 0, y: 450, w: 250, h: 90, type: 'ground' }, { x: 360, y: 450, w: 100, h: 90, type: 'ground' }, { x: 560, y: 330, w: 150, h: 20, type: 'float' }, { x: 500, y: 80, w: 300, h: 20, type: 'ground' }, { x: 880, y: 450, w: 300, h: 90, type: 'ground' }, { x: 1300, y: 320, w: 150, h: 20, type: 'crumble', timer: -1, maxTimer: 30, initialX: 1300, initialY: 320 }, { x: 1550, y: 300, w: 400, h: 240, type: 'ground' } ],
+              coins: [ { x: 410, y: 380, collected: false }, { x: 630, y: 190, collected: false }, { x: 1030, y: 380, collected: false }, { x: 1380, y: 240, collected: false } ],
+              hazards: [ { x: 510, y: 100, w: 100, h: 20, type: 'spike_down' }, { x: 670, y: 100, w: 100, h: 20, type: 'spike_down' }, { x: 940, y: 430, w: 120, h: 20, type: 'spike' } ],
+              springs: [ { x: 400, y: 435, w: 30, h: 15, launchForce: -16.5 }, { x: 1100, y: 435, w: 30, h: 15, launchForce: -18.0 } ] },
+            { startPlayerX: 80, startPlayerY: 350, goalX: 2000, goalY: 320, wind: -0.15,
+              platforms: [ { x: 0, y: 440, w: 250, h: 100, type: 'ground' }, { x: 380, y: 390, w: 120, h: 20, type: 'float' }, { x: 620, y: 330, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 620, initialY: 330 }, { x: 850, y: 290, w: 120, h: 20, type: 'float' }, { x: 1120, y: 340, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 25, initialX: 1120, initialY: 340 }, { x: 1350, y: 380, w: 120, h: 20, type: 'float' }, { x: 1600, y: 440, w: 500, h: 100, type: 'ground' } ],
+              coins: [ { x: 440, y: 300, collected: false }, { x: 670, y: 240, collected: false }, { x: 910, y: 200, collected: false }, { x: 1170, y: 250, collected: false }, { x: 1410, y: 300, collected: false } ],
+              hazards: [ { x: 1680, y: 420, w: 100, h: 20, type: 'spike' }, { x: 890, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 } ], springs: [] },
+            { startPlayerX: 80, startPlayerY: 320, goalX: 2050, goalY: 260, wind: 0,
+              platforms: [ { x: 0, y: 420, w: 300, h: 120, type: 'ground' }, { x: 420, y: 350, w: 150, h: 20, type: 'float' }, { x: 700, y: 290, w: 250, h: 20, type: 'float' }, { x: 1100, y: 360, w: 180, h: 200, type: 'ground' }, { x: 1400, y: 280, w: 200, h: 300, type: 'ground' }, { x: 1750, y: 350, w: 450, h: 200, type: 'ground' } ],
+              coins: [ { x: 490, y: 280, collected: false }, { x: 820, y: 220, collected: false }, { x: 1180, y: 280, collected: false }, { x: 1850, y: 280, collected: false } ],
+              hazards: [ { x: 1940, y: 330, w: 40, h: 20, type: 'spike' }, { x: 1200, y: 30, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 30 } ],
+              springs: [ { x: 1250, y: 345, w: 30, h: 15, launchForce: -13.5 } ], fakeGoals: [ { x: 1020, y: 290, w: 45, h: 65, type: 'fakeportal' } ] },
+            { startPlayerX: 80, startPlayerY: 360, goalX: 2400, goalY: 330, wind: -0.09,
+              platforms: [ { x: 0, y: 450, w: 200, h: 100, type: 'ground' }, { x: 260, y: 450, w: 120, h: 100, type: 'crumble', timer: -1, maxTimer: 35, initialX: 260, initialY: 450 }, { x: 480, y: 380, w: 100, h: 20, type: 'float' }, { x: 680, y: 300, w: 100, h: 20, type: 'crumble', timer: -1, maxTimer: 30, initialX: 680, initialY: 300 }, { x: 880, y: 240, w: 150, h: 20, type: 'float' }, { x: 1120, y: 310, w: 120, h: 20, type: 'crumble', timer: -1, maxTimer: 35, initialX: 1120, initialY: 310 }, { x: 1350, y: 380, w: 120, h: 20, type: 'float' }, { x: 1550, y: 440, w: 150, h: 100, type: 'ground' }, { x: 1800, y: 440, w: 120, h: 100, type: 'crumble', timer: -1, maxTimer: 25, initialX: 1800, initialY: 440 }, { x: 2050, y: 410, w: 500, h: 150, type: 'ground' } ],
+              coins: [ { x: 320, y: 380, collected: false }, { x: 530, y: 300, collected: false }, { x: 730, y: 220, collected: false }, { x: 950, y: 160, collected: false }, { x: 1180, y: 230, collected: false }, { x: 1410, y: 300, collected: false }, { x: 1620, y: 370, collected: false }, { x: 1860, y: 360, collected: false } ],
+              hazards: [ { x: 500, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 }, { x: 920, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 }, { x: 1400, y: 20, w: 30, h: 30, type: 'fallspike', triggered: false, velY: 0, startY: 20 }, { x: 2170, y: 390, w: 60, h: 20, type: 'spike' } ],
+              springs: [ { x: 1600, y: 425, w: 30, h: 15, launchForce: -17.0 } ] }
         ];
 
         function getIntersection(rect1, rect2) {
-            const left = Math.max(rect1.x, rect2.x);
-            const right = Math.min(rect1.x + rect1.width, rect2.x + rect2.width);
-            const top = Math.max(rect1.y, rect2.y);
-            const bottom = Math.min(rect1.y + rect1.height, rect2.y + rect2.height);
-
-            if (left < right && top < bottom) {
-                return { w: right - left, h: bottom - top };
-            }
-            return null;
+            const left = Math.max(rect1.x, rect2.x); const right = Math.min(rect1.x + rect1.width, rect2.x + rect2.width);
+            const top = Math.max(rect1.y, rect2.y); const bottom = Math.min(rect1.y + rect1.height, rect2.y + rect2.height);
+            return (left < right && top < bottom) ? { w: right - left, h: bottom - top } : null;
         }
 
         function loadLevel(num) {
-            const data = STAGE_DATA[num];
-            if (!data) return;
-
-            platforms = JSON.parse(JSON.stringify(data.platforms));
-            coins = JSON.parse(JSON.stringify(data.coins));
-            hazards = JSON.parse(JSON.stringify(data.hazards));
-            springs = JSON.parse(JSON.stringify(data.springs || []));
-            currentWind = data.wind || 0;
-
-            goal.isFake = false;
-            goal.x = data.goalX;
-            goal.y = data.goalY;
-
-            collectedCoinsCount = 0;
-            totalCoinsCount = coins.length;
-
-            player.reset(data.startPlayerX, data.startPlayerY);
-            cameraX = 0;
+            const data = STAGE_DATA[num]; if (!data) return;
+            platforms = JSON.parse(JSON.stringify(data.platforms)); coins = JSON.parse(JSON.stringify(data.coins));
+            hazards = JSON.parse(JSON.stringify(data.hazards)); springs = JSON.parse(JSON.stringify(data.springs || []));
+            currentWind = data.wind || 0; goal.isFake = false; goal.x = data.goalX; goal.y = data.goalY;
+            collectedCoinsCount = 0; totalCoinsCount = coins.length;
+            player.reset(data.startPlayerX, data.startPlayerY); cameraX = 0;
 
             const windIndicator = document.getElementById('wind-indicator');
-            if (currentWind !== 0) {
-                windIndicator.classList.remove('hidden');
-                windIndicator.textContent = `🌀 逆風警報：左向きの強風 (${Math.abs(Math.floor(currentWind * 100))}m)`;
-            } else {
-                windIndicator.classList.add('hidden');
-            }
-
-            document.getElementById('header-stage').textContent = num + 1;
-            updateStatsUI();
+            if (currentWind !== 0) { windIndicator.classList.remove('hidden'); windIndicator.textContent = `🌀 逆風警報：左向き強風`; } 
+            else { windIndicator.classList.add('hidden'); }
+            document.getElementById('header-stage').textContent = num + 1; updateStatsUI();
         }
 
         function checkCollisions() {
             player.grounded = false;
-
             for (let i = 0; i < platforms.length; i++) {
-                const plat = platforms[i];
-                if (plat.type === 'crumble' && plat.broken) continue;
-
-                const platBox = { x: plat.x, y: plat.y, width: plat.w, height: plat.h };
-                const overlap = getIntersection(player, platBox);
-
+                const plat = platforms[i]; if (plat.type === 'crumble' && plat.broken) continue;
+                const overlap = getIntersection(player, { x: plat.x, y: plat.y, width: plat.w, height: plat.h });
                 if (overlap) {
                     if (overlap.w > overlap.h) {
                         if (player.y + player.height / 2 < plat.y + plat.h / 2) {
-                            player.y -= overlap.h;
-                            player.velY = 0;
-                            player.grounded = true;
-
-                            if (plat.type === 'crumble' && plat.timer === -1) {
-                                plat.timer = plat.maxTimer;
-                                spawnSketchParticles(plat.x + plat.w / 2, plat.y, '#718096', 5);
-                            }
-                        } else {
-                            player.y += overlap.h;
-                            if (player.velY < 0) player.velY = 0;
-                        }
+                            player.y -= overlap.h; player.velY = 0; player.grounded = true;
+                            if (plat.type === 'crumble' && plat.timer === -1) { plat.timer = plat.maxTimer; spawnSketchParticles(plat.x + plat.w / 2, plat.y, '#718096', 5); }
+                        } else { player.y += overlap.h; if (player.velY < 0) player.velY = 0; }
                     } else {
-                        if (player.x + player.width / 2 < plat.x + plat.w / 2) {
-                            player.x -= overlap.w;
-                        } else {
-                            player.x += overlap.w;
-                        }
+                        if (player.x + player.width / 2 < plat.x + plat.w / 2) player.x -= overlap.w;
+                        else player.x += overlap.w;
                         player.velX = 0;
                     }
                 }
             }
-
             for (let i = 0; i < springs.length; i++) {
                 const spr = springs[i];
-                const sprBox = { x: spr.x, y: spr.y, width: spr.w, height: spr.h };
-                const overlap = getIntersection(player, sprBox);
-
-                if (overlap && player.velY > 0) {
-                    player.velY = spr.launchForce;
-                    player.grounded = false;
-                    player.isJumping = true;
+                if (getIntersection(player, { x: spr.x, y: spr.y, width: spr.w, height: spr.h }) && player.velY > 0) {
+                    player.velY = spr.launchForce; player.grounded = false; player.isJumping = true;
                     spawnSketchParticles(spr.x + spr.w/2, spr.y, '#d97706', 12, 'cross');
                     if (!isMuted && audioCtx) {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-                        osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.15);
-                        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start();
-                        osc.stop(audioCtx.currentTime + 0.15);
+                        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                        osc.type = 'triangle'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.15);
+                        gain.gain.setValueAtTime(0.12, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
                     }
                 }
             }
         }
 
         function checkInteractions() {
-            const isInvincible = player.isInvulnerable > 0;
-
-            const goalOverlap = getIntersection(player, goal);
-            if (goalOverlap) {
-                handleStageClear();
-                return;
-            }
-
+            if (getIntersection(player, goal)) return handleStageClear();
             const levelData = STAGE_DATA[currentLevel];
             if (levelData.fakeGoals) {
                 levelData.fakeGoals.forEach(fake => {
-                    const overlap = getIntersection(player, fake);
-                    if (overlap) {
+                    if (getIntersection(player, fake)) {
                         spawnSketchParticles(fake.x + fake.w/2, fake.y + fake.h/2, '#e53e3e', 20, 'cross');
-                        handlePlayerDeath("ギャーー！偽物のゴールポータルだ！！騙された！");
+                        handlePlayerDeath("偽ポータルだ！騙された！");
                     }
                 });
             }
-
             for (let i = 0; i < coins.length; i++) {
-                const coin = coins[i];
-                if (coin.collected) continue;
-
-                const dist = Math.hypot((player.x + player.width / 2) - coin.x, (player.y + player.height / 2) - coin.y);
-                if (dist < 26) {
-                    coin.collected = true;
-                    collectedCoinsCount++;
-                    score += 150;
-                    updateStatsUI();
-                    spawnSketchParticles(coin.x, coin.y, '#d97706', 10, 'cross');
-                    playCoinSound();
+                const coin = coins[i]; if (coin.collected) continue;
+                if (Math.hypot((player.x + player.width / 2) - coin.x, (player.y + player.height / 2) - coin.y) < 26) {
+                    coin.collected = true; collectedCoinsCount++; score += 150; updateStatsUI();
+                    spawnSketchParticles(coin.x, coin.y, '#d97706', 10, 'cross'); playCoinSound();
                 }
             }
-
             for (let i = 0; i < hazards.length; i++) {
                 const haz = hazards[i];
-
                 if (haz.type === 'fallspike') {
-                    if (!haz.triggered && Math.abs(player.x - haz.x) < 160 && player.y > haz.y) {
-                        haz.triggered = true;
-                        spawnSketchParticles(haz.x + haz.w/2, haz.y + haz.h, '#4a5568', 4);
-                    }
-
+                    if (!haz.triggered && Math.abs(player.x - haz.x) < 160 && player.y > haz.y) { haz.triggered = true; spawnSketchParticles(haz.x + haz.w/2, haz.y + haz.h, '#4a5568', 4); }
                     if (haz.triggered) {
-                        haz.velY += 0.35;
-                        haz.y += haz.velY;
-                        
-                        if (haz.y > VIEW_HEIGHT) {
-                            haz.triggered = false;
-                            haz.velY = 0;
-                            haz.y = haz.startY;
-                        }
+                        haz.velY += 0.35; haz.y += haz.velY;
+                        if (haz.y > VIEW_HEIGHT) { haz.triggered = false; haz.velY = 0; haz.y = haz.startY; }
                     }
                 }
-
-                if (!isInvincible) {
-                    const hazBox = { x: haz.x, y: haz.y, width: haz.w, height: haz.h };
-                    const overlap = getIntersection(player, hazBox);
-                    if (overlap) {
-                        handlePlayerDeath(haz.type === 'fallspike' ? "天井から落下する鉛筆削りのトゲに貫かれた！" : "鋭いトゲの罠を踏み抜いた！");
-                        return;
-                    }
+                if (player.isInvulnerable <= 0 && getIntersection(player, { x: haz.x, y: haz.y, width: haz.w, height: haz.h })) {
+                    return handlePlayerDeath(haz.type === 'fallspike' ? "落下するトゲに貫かれた！" : "トゲの罠を踏み抜いた！");
                 }
             }
         }
 
         function handlePlayerDeath(reason) {
-            deaths++;
-            updateStatsUI();
-            playDeathSound();
-
+            deaths++; updateStatsUI(); playDeathSound();
             const rageAlert = document.getElementById('rage-alert');
-            rageAlert.textContent = `💀 DEATH: ${deaths} (${reason})`;
-            rageAlert.style.opacity = '1';
+            rageAlert.textContent = `💀 DEATH: ${deaths} (${reason})`; rageAlert.style.opacity = '1';
             setTimeout(() => rageAlert.style.opacity = '0', 1600);
-
             spawnSketchParticles(player.x + player.width/2, player.y + player.height/2, '#ef4444', 35, 'cross');
-            
             loadLevel(currentLevel);
         }
 
         function handleStageClear() {
-            spawnSketchParticles(goal.x + goal.width/2, goal.y + goal.height/2, '#10b981', 30, 'dot');
-            playClearSound();
-
+            spawnSketchParticles(goal.x + goal.width/2, goal.y + goal.height/2, '#10b981', 30, 'dot'); playClearSound();
             if (currentLevel + 1 < STAGE_DATA.length) {
-                currentLevel++;
-                loadLevel(currentLevel);
-                const rageAlert = document.getElementById('rage-alert');
-                rageAlert.textContent = `🎉 STAGE ${currentLevel} クリア！ 🎉`;
-                rageAlert.style.opacity = '1';
-                setTimeout(() => rageAlert.style.opacity = '0', 1600);
-            } else {
-                setGameState('VICTORY', "🏆 お絵描き世界の覇者 🏆", `信じられません！あなたの異常な忍耐力とテクニックにより、全6ステージを踏破しました！ 死亡回数: ${deaths}回`);
-            }
+                currentLevel++; loadLevel(currentLevel);
+                const rageAlert = document.getElementById('rage-alert'); rageAlert.textContent = `🎉 STAGE ${currentLevel} クリア！ 🎉`;
+                rageAlert.style.opacity = '1'; setTimeout(() => rageAlert.style.opacity = '0', 1600);
+            } else { setGameState('VICTORY', "🏆 お絵描き世界の覇者 🏆", `信じられません！全6ステージを踏破しました！ 死亡回数: ${deaths}回`); }
         }
 
         function updateStatsUI() {
@@ -1038,49 +589,25 @@
         function setGameState(state, title = "", desc = "") {
             gameState = state;
             const overlay = document.getElementById('overlay-screen');
-            const overlayTitle = document.getElementById('overlay-title');
-            const overlayDesc = document.getElementById('overlay-desc');
-            const overlayBtn = document.getElementById('overlay-btn');
-
-            if (state === 'PLAYING') {
-                overlay.classList.add('pointer-events-none', 'opacity-0');
-                startBGM();
-            } else {
+            if (state === 'PLAYING') { overlay.classList.add('pointer-events-none', 'opacity-0'); startBGM(); } 
+            else {
                 overlay.classList.remove('pointer-events-none', 'opacity-0');
-                overlayTitle.textContent = title;
-                overlayDesc.textContent = desc;
-                
-                if (state === 'START') {
-                    overlayBtn.textContent = "筆を執る（スタート！）";
-                } else if (state === 'GAMEOVER') {
-                    overlayBtn.textContent = "もう一度挑戦";
-                } else if (state === 'VICTORY') {
-                    overlayBtn.textContent = "最初からやり直す（極限プレイへ）";
-                }
+                document.getElementById('overlay-title').textContent = title; document.getElementById('overlay-desc').textContent = desc;
+                const btn = document.getElementById('overlay-btn');
+                if (state === 'START') btn.textContent = "筆を執る（スタート！）";
+                else if (state === 'GAMEOVER') btn.textContent = "もう一度挑戦";
+                else if (state === 'VICTORY') btn.textContent = "最初からやり直す";
             }
         }
 
         function drawBackground() {
-            ctx.save();
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 1;
-            
+            ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
             drawWigglyLine(ctx, 32 - cameraX, 0, 32 - cameraX, VIEW_HEIGHT, 'rgba(239, 68, 68, 0.4)', 2);
-
-            const doodleX1 = 300 - cameraX * 0.2;
-            const doodleX2 = 1200 - cameraX * 0.2;
-
-            ctx.beginPath();
-            ctx.arc(doodleX1, 150, 20, 0, Math.PI * 2);
-            ctx.stroke();
-            drawWigglyLine(ctx, doodleX1 - 15, 135, doodleX1 - 5, 142, '#94a3b8');
-            drawWigglyLine(ctx, doodleX1 + 15, 135, doodleX1 + 5, 142, '#94a3b8');
-
-            ctx.font = "bold 20px 'Caveat'";
-            ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
-            ctx.fillText("RAGE AREA!", doodleX2, 100);
-            ctx.fillText("DON'T QUIT!", doodleX2 + 400, 250);
-
+            const doodleX1 = 300 - cameraX * 0.2; const doodleX2 = 1200 - cameraX * 0.2;
+            ctx.beginPath(); ctx.arc(doodleX1, 150, 20, 0, Math.PI * 2); ctx.stroke();
+            drawWigglyLine(ctx, doodleX1 - 15, 135, doodleX1 - 5, 142, '#94a3b8'); drawWigglyLine(ctx, doodleX1 + 15, 135, doodleX1 + 5, 142, '#94a3b8');
+            ctx.font = "bold 20px 'Caveat'"; ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.fillText("RAGE AREA!", doodleX2, 100); ctx.fillText("DON'T QUIT!", doodleX2 + 400, 250);
             ctx.restore();
         }
 
@@ -1089,316 +616,134 @@
                 if (plat.type === 'crumble') {
                     if (plat.broken) {
                         plat.timer++;
-                        if (plat.timer > 120) {
-                            plat.broken = false;
-                            plat.timer = -1;
-                            plat.x = plat.initialX;
-                            plat.y = plat.initialY;
-                            spawnSketchParticles(plat.x + plat.w/2, plat.y, '#718096', 6);
-                        }
+                        if (plat.timer > 120) { plat.broken = false; plat.timer = -1; plat.x = plat.initialX; plat.y = plat.initialY; spawnSketchParticles(plat.x + plat.w/2, plat.y, '#718096', 6); }
                         return;
                     }
-
                     if (plat.timer > 0) {
-                        plat.timer--;
-                        plat.x = plat.initialX + (Math.random() - 0.5) * 5;
-                        plat.y = plat.initialY + (Math.random() - 0.5) * 5;
-
-                        if (plat.timer <= 0) {
-                            plat.broken = true;
-                            spawnSketchParticles(plat.x + plat.w/2, plat.y + plat.h/2, '#4a5568', 12, 'cross');
-                            return;
-                        }
+                        plat.timer--; plat.x = plat.initialX + (Math.random() - 0.5) * 5; plat.y = plat.initialY + (Math.random() - 0.5) * 5;
+                        if (plat.timer <= 0) { plat.broken = true; spawnSketchParticles(plat.x + plat.w/2, plat.y + plat.h/2, '#4a5568', 12, 'cross'); return; }
                     }
                 }
-
-                const outlineColor = '#1e293b';
-                const fillColor = plat.type === 'crumble' ? '#cbd5e1' : '#e2e8f0';
-                const crumbleExtraJit = (plat.type === 'crumble' && plat.timer > 0) ? 4 : 0;
-                drawWigglyRect(ctx, plat.x - cameraX, plat.y, plat.w, plat.h, outlineColor, fillColor, crumbleExtraJit);
+                const outlineColor = '#1e293b'; const fillColor = plat.type === 'crumble' ? '#cbd5e1' : '#e2e8f0';
+                drawWigglyRect(ctx, plat.x - cameraX, plat.y, plat.w, plat.h, outlineColor, fillColor, (plat.type === 'crumble' && plat.timer > 0) ? 4 : 0);
                 drawWigglyLine(ctx, plat.x - cameraX, plat.y, plat.x + plat.w - cameraX, plat.y, outlineColor, 3);
             });
 
             springs.forEach(spr => {
                 const sx = spr.x - cameraX;
                 drawWigglyRect(ctx, sx, spr.y, spr.w, spr.h, '#1e293b', '#b45309');
-                drawWigglyLine(ctx, sx, spr.y + 4, sx + spr.w, spr.y + 11, '#1e293b');
-                drawWigglyLine(ctx, sx + spr.w, spr.y + 6, sx, spr.y + 13, '#1e293b');
+                drawWigglyLine(ctx, sx, spr.y + 4, sx + spr.w, spr.y + 11, '#1e293b'); drawWigglyLine(ctx, sx + spr.w, spr.y + 6, sx, spr.y + 13, '#1e293b');
             });
 
             hazards.forEach(haz => {
+                ctx.fillStyle = '#4a5568'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; const jit = () => (Math.random() - 0.5) * 1.5;
                 if (haz.type === 'spike') {
-                    const spikesCount = Math.floor(haz.w / 20);
-                    ctx.fillStyle = '#4a5568';
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 2;
-
-                    const jit = () => (Math.random() - 0.5) * 1.5;
-
-                    for (let i = 0; i < spikesCount; i++) {
+                    for (let i = 0; i < Math.floor(haz.w / 20); i++) {
                         const sx = haz.x + (i * 20) - cameraX;
-                        ctx.beginPath();
-                        ctx.moveTo(sx + jit(), haz.y + haz.h + jit());
-                        ctx.lineTo(sx + 10 + jit(), haz.y + jit());
-                        ctx.lineTo(sx + 20 + jit(), haz.y + haz.h + jit());
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(sx + jit(), haz.y + haz.h + jit()); ctx.lineTo(sx + 10 + jit(), haz.y + jit()); ctx.lineTo(sx + 20 + jit(), haz.y + haz.h + jit()); ctx.closePath(); ctx.fill(); ctx.stroke();
                     }
                 } else if (haz.type === 'spike_down') {
-                    const spikesCount = Math.floor(haz.w / 20);
-                    ctx.fillStyle = '#4a5568';
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 2;
-
-                    const jit = () => (Math.random() - 0.5) * 1.5;
-
-                    for (let i = 0; i < spikesCount; i++) {
+                    for (let i = 0; i < Math.floor(haz.w / 20); i++) {
                         const sx = haz.x + (i * 20) - cameraX;
-                        ctx.beginPath();
-                        ctx.moveTo(sx + jit(), haz.y + jit());
-                        ctx.lineTo(sx + 10 + jit(), haz.y + haz.h + jit());
-                        ctx.lineTo(sx + 20 + jit(), haz.y + jit());
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(sx + jit(), haz.y + jit()); ctx.lineTo(sx + 10 + jit(), haz.y + haz.h + jit()); ctx.lineTo(sx + 20 + jit(), haz.y + jit()); ctx.closePath(); ctx.fill(); ctx.stroke();
                     }
                 } else if (haz.type === 'fallspike') {
-                    const sx = haz.x - cameraX;
-                    ctx.fillStyle = '#e53e3e';
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 2;
-
-                    const jit = () => (Math.random() - 0.5) * 1.5;
-                    ctx.beginPath();
-                    ctx.moveTo(sx + jit(), haz.y + jit());
-                    ctx.lineTo(sx + haz.w + jit(), haz.y + jit());
-                    ctx.lineTo(sx + haz.w/2 + jit(), haz.y + haz.h + jit());
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.stroke();
-
+                    const sx = haz.x - cameraX; ctx.fillStyle = '#e53e3e';
+                    ctx.beginPath(); ctx.moveTo(sx + jit(), haz.y + jit()); ctx.lineTo(sx + haz.w + jit(), haz.y + jit()); ctx.lineTo(sx + haz.w/2 + jit(), haz.y + haz.h + jit()); ctx.closePath(); ctx.fill(); ctx.stroke();
                     drawWigglyLine(ctx, sx + haz.w/2, haz.y, sx + haz.w/2, haz.y - 15, '#1e293b', 1);
                 }
             });
 
             coins.forEach(coin => {
                 if (coin.collected) return;
-
-                const animY = coin.y + Math.sin(Date.now() * 0.01) * 3;
-                const spinScale = Math.abs(Math.sin(Date.now() * 0.005));
-
-                ctx.save();
-                ctx.translate(coin.x - cameraX, animY);
-                ctx.scale(spinScale, 1);
-
-                ctx.strokeStyle = '#1e293b';
-                ctx.fillStyle = '#f59e0b';
-                ctx.lineWidth = 2;
-
-                const jit = () => (Math.random() - 0.5) * 1.5;
-                ctx.beginPath();
-                ctx.arc(jit(), jit(), 9, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(-4, -4);
-                ctx.lineTo(4, 4);
-                ctx.moveTo(4, -4);
-                ctx.lineTo(-4, 4);
-                ctx.stroke();
-
+                ctx.save(); ctx.translate(coin.x - cameraX, coin.y + Math.sin(Date.now() * 0.01) * 3); ctx.scale(Math.abs(Math.sin(Date.now() * 0.005)), 1);
+                ctx.strokeStyle = '#1e293b'; ctx.fillStyle = '#f59e0b'; ctx.lineWidth = 2; const jit = () => (Math.random() - 0.5) * 1.5;
+                ctx.beginPath(); ctx.arc(jit(), jit(), 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(4, -4); ctx.lineTo(-4, 4); ctx.stroke();
                 ctx.restore();
             });
 
             const levelData = STAGE_DATA[currentLevel];
             if (levelData.fakeGoals) {
                 levelData.fakeGoals.forEach(fake => {
-                    const fx = fake.x - cameraX;
-                    const pulse = 1 + Math.sin(Date.now() * 0.009) * 0.08;
-                    
-                    ctx.save();
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 2;
-                    
+                    const fx = fake.x - cameraX; const pulse = 1 + Math.sin(Date.now() * 0.009) * 0.08;
+                    ctx.save(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
                     const grad = ctx.createRadialGradient(fx + fake.w/2, fake.y + fake.h/2, 2, fx + fake.w/2, fake.y + fake.h/2, fake.w * pulse);
-                    grad.addColorStop(0, '#ffffff');
-                    grad.addColorStop(0.3, '#34d399');
-                    grad.addColorStop(0.9, 'rgba(52, 211, 153, 0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(fx + fake.w/2, fake.y + fake.h/2, fake.w * pulse, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.strokeRect(fx, fake.y, fake.w, fake.h);
-                    ctx.restore();
+                    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.3, '#34d399'); grad.addColorStop(0.9, 'rgba(52, 211, 153, 0)');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(fx + fake.w/2, fake.y + fake.h/2, fake.w * pulse, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeRect(fx, fake.y, fake.w, fake.h); ctx.restore();
                 });
             }
 
-            const gx = goal.x - cameraX;
-            const pulse = 1 + Math.sin(Date.now() * 0.01) * 0.1;
-            
-            ctx.save();
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 2.5;
-
+            const gx = goal.x - cameraX; const pulse = 1 + Math.sin(Date.now() * 0.01) * 0.1;
+            ctx.save(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
             const goalGrad = ctx.createRadialGradient(gx + goal.width/2, goal.y + goal.height/2, 3, gx + goal.width/2, goal.y + goal.height/2, goal.width * pulse);
-            goalGrad.addColorStop(0, '#ffffff');
-            goalGrad.addColorStop(0.4, '#10b981');
-            goalGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
-            ctx.fillStyle = goalGrad;
-            
-            ctx.beginPath();
-            ctx.arc(gx + goal.width/2, goal.y + goal.height/2, goal.width * pulse, 0, Math.PI * 2);
-            ctx.fill();
-
-            for (let r = 1; r <= 3; r++) {
-                ctx.beginPath();
-                const jit = () => (Math.random() - 0.5) * 2;
-                ctx.arc(gx + goal.width/2 + jit(), goal.y + goal.height/2 + jit(), r * 6 + Math.sin(Date.now() * 0.02) * 2, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-
+            goalGrad.addColorStop(0, '#ffffff'); goalGrad.addColorStop(0.4, '#10b981'); goalGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            ctx.fillStyle = goalGrad; ctx.beginPath(); ctx.arc(gx + goal.width/2, goal.y + goal.height/2, goal.width * pulse, 0, Math.PI * 2); ctx.fill();
+            for (let r = 1; r <= 3; r++) { ctx.beginPath(); ctx.arc(gx + goal.width/2 + (Math.random()-0.5)*2, goal.y + goal.height/2 + (Math.random()-0.5)*2, r * 6 + Math.sin(Date.now() * 0.02) * 2, 0, Math.PI * 2); ctx.stroke(); }
             ctx.restore();
         }
 
         function update() {
             if (gameState !== 'PLAYING') return;
-
-            player.update();
-            checkCollisions();
-            checkInteractions();
-
-            const targetCamX = player.x - VIEW_WIDTH / 4;
-            cameraX += (targetCamX - cameraX) * 0.07;
-            cameraX = Math.max(0, cameraX);
-
-            particles.forEach((p, idx) => {
-                p.update();
-                if (p.life <= 0) particles.splice(idx, 1);
-            });
+            player.update(); checkCollisions(); checkInteractions();
+            cameraX += ((player.x - VIEW_WIDTH / 4) - cameraX) * 0.07; cameraX = Math.max(0, cameraX);
+            particles.forEach((p, idx) => { p.update(); if (p.life <= 0) particles.splice(idx, 1); });
         }
 
         function draw() {
             ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-
-            drawBackground();
-            drawGameObjects();
-            player.draw(ctx, cameraX);
-
+            drawBackground(); drawGameObjects(); player.draw(ctx, cameraX);
             particles.forEach(p => p.draw(ctx, cameraX));
         }
 
-        function gameLoop() {
-            update();
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
+        function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
 
         window.addEventListener('keydown', (e) => {
             if (gameState !== 'PLAYING') return;
-
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-                keys.left = true;
-            }
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-                keys.right = true;
-            }
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-                if (!keys.lastUpState) {
-                    keys.up = true;
-                    keys.lastUpState = true;
-                }
-            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (!keys.lastUpState) { keys.up = true; keys.lastUpState = true; } }
         });
-
         window.addEventListener('keyup', (e) => {
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-                keys.left = false;
-            }
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-                keys.right = false;
-            }
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-                keys.up = false;
-                keys.lastUpState = false;
-            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { keys.up = false; keys.lastUpState = false; }
         });
 
         function registerTouchControls() {
-            const btnLeft = document.getElementById('btn-left');
-            const btnRight = document.getElementById('btn-right');
-            const btnJump = document.getElementById('btn-jump');
-
+            const btnLeft = document.getElementById('btn-left'); const btnRight = document.getElementById('btn-right'); const btnJump = document.getElementById('btn-jump');
             const prevent = (e) => e.preventDefault();
-
-            btnLeft.addEventListener('touchstart', (e) => { prevent(e); touchInputs.left = true; });
-            btnLeft.addEventListener('touchend', (e) => { prevent(e); touchInputs.left = false; });
-            btnLeft.addEventListener('mousedown', () => { touchInputs.left = true; });
-            btnLeft.addEventListener('mouseup', () => { touchInputs.left = false; });
-            btnLeft.addEventListener('mouseleave', () => { touchInputs.left = false; });
-
-            btnRight.addEventListener('touchstart', (e) => { prevent(e); touchInputs.right = true; });
-            btnRight.addEventListener('touchend', (e) => { prevent(e); touchInputs.right = false; });
-            btnRight.addEventListener('mousedown', () => { touchInputs.right = true; });
-            btnRight.addEventListener('mouseup', () => { touchInputs.right = false; });
-            btnRight.addEventListener('mouseleave', () => { touchInputs.right = false; });
-
-            btnJump.addEventListener('touchstart', (e) => { prevent(e); touchInputs.jump = true; });
-            btnJump.addEventListener('touchend', (e) => { prevent(e); touchInputs.jump = false; });
-            btnJump.addEventListener('mousedown', () => { touchInputs.jump = true; });
-            btnJump.addEventListener('mouseup', () => { touchInputs.jump = false; });
-            btnJump.addEventListener('mouseleave', () => { touchInputs.jump = false; });
+            btnLeft.addEventListener('touchstart', (e) => { prevent(e); touchInputs.left = true; }); btnLeft.addEventListener('touchend', (e) => { prevent(e); touchInputs.left = false; });
+            btnLeft.addEventListener('mousedown', () => { touchInputs.left = true; }); btnLeft.addEventListener('mouseup', () => { touchInputs.left = false; }); btnLeft.addEventListener('mouseleave', () => { touchInputs.left = false; });
+            btnRight.addEventListener('touchstart', (e) => { prevent(e); touchInputs.right = true; }); btnRight.addEventListener('touchend', (e) => { prevent(e); touchInputs.right = false; });
+            btnRight.addEventListener('mousedown', () => { touchInputs.right = true; }); btnRight.addEventListener('mouseup', () => { touchInputs.right = false; }); btnRight.addEventListener('mouseleave', () => { touchInputs.right = false; });
+            btnJump.addEventListener('touchstart', (e) => { prevent(e); touchInputs.jump = true; }); btnJump.addEventListener('touchend', (e) => { prevent(e); touchInputs.jump = false; });
+            btnJump.addEventListener('mousedown', () => { touchInputs.jump = true; }); btnJump.addEventListener('mouseup', () => { touchInputs.jump = false; }); btnJump.addEventListener('mouseleave', () => { touchInputs.jump = false; });
         }
 
-        function resizeCanvas() {
-            canvas.width = VIEW_WIDTH;
-            canvas.height = VIEW_HEIGHT;
-        }
+        function resizeCanvas() { canvas.width = VIEW_WIDTH; canvas.height = VIEW_HEIGHT; }
 
         window.onload = function() {
-            resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
-
+            resizeCanvas(); window.addEventListener('resize', resizeCanvas);
             document.getElementById('overlay-btn').addEventListener('click', () => {
                 if (gameState === 'START' || gameState === 'GAMEOVER' || gameState === 'VICTORY') {
-                    initAudio();
-                    currentLevel = 0;
-                    deaths = 0;
-                    score = 0;
-                    loadLevel(currentLevel);
-                    setGameState('PLAYING');
+                    initAudio(); currentLevel = 0; deaths = 0; score = 0; loadLevel(currentLevel); setGameState('PLAYING');
                 }
             });
-
             registerTouchControls();
-
             const btnFullscreen = document.getElementById('btn-fullscreen');
             if(btnFullscreen){
                 btnFullscreen.addEventListener('click', () => {
-                    if (!document.fullscreenElement) {
-                        document.documentElement.requestFullscreen().catch(err => {
-                            console.log(`Error attempting to enable fullscreen: ${err.message}`);
-                        });
-                    } else {
-                        document.exitFullscreen();
-                    }
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(err => console.log(err));
+                    else document.exitFullscreen();
                 });
             }
-
             const btnMute = document.getElementById('btn-mute');
-            btnMute.addEventListener('click', () => {
-                initAudio();
-                isMuted = !isMuted;
-                btnMute.textContent = isMuted ? '🔇' : '🔊';
-            });
-
+            btnMute.addEventListener('click', () => { initAudio(); isMuted = !isMuted; btnMute.textContent = isMuted ? '🔇' : '🔊'; });
             setGameState('START', "SCRIBBLE RAGE", "鉛筆で描かれた落書きノートの世界。だがその難易度は本物。滑る摩擦、崩れる床、突如落下するトゲ、吹き荒れる風を攻略せよ！(全6ステージ)");
-
             gameLoop();
         };
-
     </script>
 </body>
 </html>
